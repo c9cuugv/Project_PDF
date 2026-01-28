@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pkl
+test_invoices/
+*.pdf
+venv/
+env/
+.DS_Store
