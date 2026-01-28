@@ -1,84 +1,80 @@
-# Invoice Similarity Comparison
+# Invoice Similarity Comparison Tool
 
-This project demonstrates a simple system to automatically categorize and find the most similar invoice from a database of existing invoices. The project uses PDF text extraction and text similarity measurement techniques to identify the most similar invoice.
+This project provides a robust system to automatically categorize and find the most similar invoice from a database of existing invoices using TF-IDF and Cosine Similarity.
 
 ## Features
 
-- **PDF Text Extraction**: Extracts text from PDF invoices using `fitz` (PyMuPDF) library.
-- **Text Preprocessing**: Cleans and tokenizes text, removing punctuation, numbers, and stopwords.
-- **TF-IDF Vectorization**: Converts the preprocessed text into TF-IDF vectors.
-- **Cosine Similarity Calculation**: Measures the similarity between a new invoice and existing ones to find the most similar match.
+- **PDF Text Extraction**: Extracts text from PDF invoices using `fitz` (PyMuPDF).
+- **Intelligent Preprocessing**: Cleans and tokenizes text, removing punctuation, numbers, and stopwords using `nltk`.
+- **TF-IDF Vectorization**: Converts text into numerical vectors.
+- **Cosine Similarity**: Finds the best match from a database of invoices.
+- **CLI Interface**: Easy-to-use Command Line Interface for training and matching.
+- **Model Persistence**: Save and load trained models to avoid retraining every time.
+- **Automated Scanning**: Automatically processes all PDFs in a given directory.
 
 ## Requirements
 
 - Python 3.x
-- fitz (PyMuPDF)
-- nltk
-- scikit-learn
+- `click`
+- `fitz` (PyMuPDF)
+- `nltk`
+- `scikit-learn`
+- `joblib`
+- `tqdm`
+- `numpy`
 
 ## Installation
 
-1. Clone the repository or download the source code.
-2. Install the required Python packages:
+1. Clone the repository.
+2. Install the required packages:
 
 ```bash
-pip install pymupdf nltk scikit-learn
+pip install -r requirements.txt
 ```
 
-3. Download the necessary NLTK data for tokenization and stopwords:
-
-```python
-import nltk
-nltk.download('punkt')
-nltk.download('stopwords')
-```
+3. The script will automatically download necessary NLTK data (punkt, stopwords) on the first run.
 
 ## Usage
 
-1. **Prepare Training Data**: Place your existing PDF invoices in the same directory as the script or adjust the `invoice_files` list with paths to your PDFs.
+The tool is run via the command line using `Matching_PDF.py`. It has two main commands: `train` and `match`.
 
-2. **Run the Script**: Use the provided code to extract and preprocess text from the invoices, vectorize them, and then compare a new test invoice with the existing ones.
+### 1. Training a Model
 
-Example code snippet:
+You can train a model on a directory of existing PDF invoices and optionally save it for later use.
 
-```python
-# Paths to existing invoices
-invoice_files = ['invoice1.pdf', 'invoice2.pdf', 'invoice3.pdf', 'invoice4.pdf']
+```bash
+# Train on a folder and save the model
+python Matching_PDF.py train --data-dir ./my_invoices --save-model invoice_model.pkl
 
-# Extract and preprocess text from existing invoices
-training_data = prepare_training_data(invoice_files)
-
-# Train a TF-IDF vectorizer on the existing invoices
-vectorizer = TfidfVectorizer()
-tfidf_matrix = vectorizer.fit_transform(training_data)
-
-# Test with a new invoice
-test_invoice_file = 'test_invoice.pdf'
-most_similar_invoice, similarity_score = compare_test_invoice(test_invoice_file)
-
-print(f"The most similar invoice to the test one is: {most_similar_invoice}")
-print(f"Similarity Score: {similarity_score}")
+# Train without saving (useful for quick checks, but mostly you'd use 'match' for that)
+python Matching_PDF.py train --data-dir ./my_invoices
 ```
 
-## Functions
+### 2. Matching an Invoice
 
-- **`extract_text_from_pdf(file_path)`**: Extracts text from the given PDF file.
-- **`preprocess_text(text)`**: Preprocesses the text by converting it to lowercase, removing punctuation and numbers, tokenizing, and removing stopwords.
-- **`prepare_training_data(files)`**: Processes the text of all PDFs in the provided list and returns a list of preprocessed documents.
-- **`compare_test_invoice(test_invoice_file)`**: Compares the text from the test PDF with the existing invoices and identifies the most similar one based on cosine similarity.
+Find the most similar invoice to a new input PDF.
+
+**Option A: Using a saved model (Fast)**
+
+```bash
+python Matching_PDF.py match --input new_invoice.pdf --model invoice_model.pkl
+```
+
+**Option B: Training on the fly (Slower)**
+
+If you don't have a saved model, you can provide the data directory directly. The tool will train on the data and then match.
+
+```bash
+python Matching_PDF.py match --input new_invoice.pdf --data-dir ./my_invoices
+```
+
+## How It Works
+
+1. **Extraction**: The tool reads text from each page of the PDF.
+2. **Preprocessing**: Converts text to lowercase, removes non-alphabetic characters, and filters out common English stopwords.
+3. **Vectorization**: Uses TF-IDF (Term Frequency-Inverse Document Frequency) to represent documents as vectors.
+4. **Comparison**: Calculates the Cosine Similarity between the input vector and all database vectors. The highest score indicates the best match.
 
 ## License
 
-This project is open-source and available under the [MIT License](LICENSE).
-
-## Acknowledgments
-
-This project uses the following libraries:
-
-- [fitz (PyMuPDF)](https://pypi.org/project/PyMuPDF/)
-- [nltk](https://www.nltk.org/)
-- [scikit-learn](https://scikit-learn.org/stable/)
-
----
-
-This README provides a basic overview and instructions for setting up and running the project. You may want to customize it further based on additional features, specific configurations, or particular instructions relevant to your project.
+This project is open-source and available under the MIT License.
